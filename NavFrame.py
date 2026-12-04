@@ -57,7 +57,7 @@ def ClassToStyles(element, table):
     for classname in (intersection):
         stylestable = table[classname]
         if "class" in stylestable:
-            addclasses = addclasses & set(stylestable["class"].split())
+            addclasses = addclasses | set(stylestable["class"].split())
         styles = ChangeStyles(addstyles = stylestable, styles = styles, replace = False, returnval = "table")
     return ChangeClass(ChangeStyles(element, styles = styles, replace = False, returnval = "element"), addclasses = addclasses, removeclasses = targetclasses, classes = classes).lstrip()
 
