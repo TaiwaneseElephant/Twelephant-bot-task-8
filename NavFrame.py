@@ -134,7 +134,8 @@ def pageprocess(text:str, table:dict, wraptable:dict, target_tags:str, ignore_ta
             temp.append(match.group())
             return f"&#x2060;{len(temp)}&#x2060;"
         content = re.sub(rf"<({ignore_tags})(?: [^>\n/]*)?>[\s\S]*?</\1 *>", remove_ignore_tags, content, flags=re.IGNORECASE)
-    content = re.sub(rf"<({target_tags}) +([^>]+)>((?:(?!<\\1).)*?)</\\1 *>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{wrap(match.group(2), match.group(3), wraptable)}</{match.group(1)}>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<({target_tags}) +([^>]+)>((?:(?!<\\1).)*?)</\\1 *>", \
+    lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{wrap(match.group(2), match.group(3), wraptable)}</{match.group(1)}>", content, flags=re.IGNORECASE)
     content = re.sub(rf"<({target_tags}) +([^>]+)>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
