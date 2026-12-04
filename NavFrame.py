@@ -56,7 +56,7 @@ def ClassToStyles(element, table):
         return element
     for classname in (intersection):
         stylestable = table[classname]
-        if "class" in stylestable.keys():
+        if "class" in stylestable:
             addclasses.add(stylestable["class"])
         styles = ChangeStyles(addstyles = stylestable, styles = styles, replace = False, returnval = "table")
     return ChangeClass(ChangeStyles(element, styles = styles, replace = False, returnval = "element"), addclasses = addclasses, removeclasses = targetclasses, classes = classes).lstrip()
@@ -90,12 +90,12 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
             styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
     if removestyles is not None:
         for style in removestyles:
-            if style in styles.keys():
+            if style in styles:
                 del styles[style]
     newstyles = {}
     if addstyles is not None:
         for key, value in addstyles.items():
-            if key in styles.keys():
+            if key in styles and key not in ("class", "wrap"):
                 if replace:
                     styles[key] = value
             else:
@@ -124,7 +124,7 @@ def pageprocess(text:str, table:dict, target_tags:str, ignore_tags:str = None):
             temp.append(match.group())
             return f"&#x2060;{len(temp)}&#x2060;"
         content = re.sub(rf"<({ignore_tags})(?: [^>\n/]*)?>[\s\S]*?</\1 *>", remove_ignore_tags, content, flags=re.IGNORECASE)
-    content = re.sub(rf"<({target_tags}) +([^>]+)>([\s\S]+?)</\1>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{match.group(3)}</{match.group(1)}>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<({target_tags}) +([^>]+)>([\s\S]+?)</\1>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{'wrap' in table? (table['wrap'] % match.group(3)): match.group(3)}</{match.group(1)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
             content = content.replace(f"&#x2060;{i + 1}&#x2060;", temp[i], 1)
