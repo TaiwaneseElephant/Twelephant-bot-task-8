@@ -133,7 +133,7 @@ def pageprocess(text:str, table:dict, target_tags:str, ignore_tags:str = None):
 def main():
     site = pywikibot.Site("wikipedia:zh")
     try:
-        config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/5/config.json").text)
+        config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/8/config.json").text)
         if not config["Enable"]:
             print("Stop.")
             return
