@@ -115,7 +115,13 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
     else:
         raise ValueError(f"Unexpected value for 'returnval': {returnval}")
 
-def pageprocess(text:str, table:dict, target_tags:str, ignore_tags:str = None):
+def wrap(classes:set, string:str, wraptable:dict):
+    for classname in wraptable:
+        if classname in classes:
+            string = wraptable[classname] % string
+    return string
+
+def pageprocess(text:str, table:dict, wraptable:dict, target_tags:str, ignore_tags:str = None):
     content = text
     if ignore_tags is not None:
         content = content.replace("&#x2060;", "")
@@ -124,18 +130,8 @@ def pageprocess(text:str, table:dict, target_tags:str, ignore_tags:str = None):
             temp.append(match.group())
             return f"&#x2060;{len(temp)}&#x2060;"
         content = re.sub(rf"<({ignore_tags})(?: [^>\n/]*)?>[\s\S]*?</\1 *>", remove_ignore_tags, content, flags=re.IGNORECASE)
-    wraptable = {}
-    wrapclasses = set()
-    for key, value in table.items():
-        if "wrap" in value:
-            wraptable[key] = value["wrap"]
-            wrapclasses.add(key)
-    def wrap(classes, string):
-        for classname in classes:
-            if classname in wrapclasses:
-                string = wraptable[classname] % string
-        return string
-    content = re.sub(rf"<({target_tags}) +([^>]+)>([\s\S]*?)</\1 *>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{(classes_match := CLASS_PATTERN.search(match.group(2)))? wrap(classes_match.group(1).split(), match.group(3)): match.group(3)}</{match.group(1)}>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<({target_tags}) +([^>]+)>((?:(?!<\\1).)*?)</\\1 *>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{wrap(match.group(2), match.group(3), wraptable)}</{match.group(1)}>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<({target_tags}) +([^>]+)>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
             content = content.replace(f"&#x2060;{i + 1}&#x2060;", temp[i], 1)
@@ -149,6 +145,7 @@ def main():
             print("Stop.")
             return
         table = config["table"]
+        wraptable = config["wraptable"]
         target_tags = "|".join(config["target tags"])
         ignore_tags = "|".join(config["ignore tags"])
         query = config["query"]
@@ -159,7 +156,7 @@ def main():
         return
     t = 0
     for page in pagegenerators.SearchPageGenerator(query, site=site, namespaces=namespaces, content=True):
-        success = save(site, page, pageprocess, summary, table = table, target_tags = target_tags, ignore_tags = ignore_tags)
+        success = save(site, page, pageprocess, summary, table = table, wraptable=wraptable, target_tags = target_tags, ignore_tags = ignore_tags)
         if success:
             t += 1
             if t % 10 == 0:
@@ -169,6 +166,7 @@ def main():
                         print("Stop.")
                         return
                     table = config["table"]
+                    wraptable = config["wraptable"]
                     target_tags = "|".join(config["target tags"])
                     ignore_tags = "|".join(config["ignore tags"])
                     summary = config["summary"]
