@@ -115,7 +115,11 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
     else:
         raise ValueError(f"Unexpected value for 'returnval': {returnval}")
 
-def wrap(classes:set, string:str, wraptable:dict):
+def wrap(attr:str, string:str, wraptable:dict):
+    classtext = CLASS_PATTERN.search(attr)
+    if classtext is None:
+        return string
+    classes = set(classtext.group(1).split())
     for classname in wraptable:
         if classname in classes:
             string = wraptable[classname] % string
