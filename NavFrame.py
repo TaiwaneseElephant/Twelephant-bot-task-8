@@ -135,7 +135,7 @@ def pageprocess(text:str, table:dict, target_tags:str, ignore_tags:str = None):
             if classname in wrapclasses:
                 string = wraptable[classname] % string
         return string
-    content = re.sub(rf"<({target_tags}) +([^>]+)>([\s\S]*?)</\1 *>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{wrap(CLASS_PATTERN.match(match.group(2).strip()).group(1).split(), match.group(3))}</{match.group(1)}>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<({target_tags}) +([^>]+)>([\s\S]*?)</\1 *>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{wrap(CLASS_PATTERN.search(match.group(2).strip()).group(1).split(), match.group(3))}</{match.group(1)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
             content = content.replace(f"&#x2060;{i + 1}&#x2060;", temp[i], 1)
