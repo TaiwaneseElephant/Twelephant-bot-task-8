@@ -141,12 +141,13 @@ def main():
         target_tags = "|".join(config["target tags"])
         ignore_tags = "|".join(config["ignore tags"])
         query = config["query"]
+        namespaces = config["namespaces"]
         summary = config["summary"]
     except:
         print("Failed to load config.")
         return
     t = 0
-    for page in pagegenerators.SearchPageGenerator(query, site=site, content=True):
+    for page in pagegenerators.SearchPageGenerator(query, site=site, namespaces=namespaces, content=True):
         success = save(site, page, pageprocess, summary, table = table, target_tags = target_tags, ignore_tags = ignore_tags)
         if success:
             t += 1
