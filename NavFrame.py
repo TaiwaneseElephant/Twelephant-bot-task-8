@@ -120,10 +120,15 @@ def wrap(attr:str, string:str, wraptable:dict):
     if classtext is None:
         return string
     classes = set(classtext.group(1).split())
-    for classname in wraptable:
-        if classname in classes:
-            string = wraptable[classname] % string
-    return string
+    stylestext = STYLES_PATTERN.search(attr)
+    if stylestext is None:
+        styles = {}
+    else:
+        styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
+    if "NavHead" in classes and styles.get("text-align") != "left":
+        return wraptable["NavHead"] % string
+    else:
+        return string
 
 def pageprocess(text:str, table:dict, wraptable:dict, target_tags:str, ignore_tags:str = None):
     content = text
