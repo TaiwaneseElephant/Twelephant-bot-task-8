@@ -130,7 +130,7 @@ def wrap(attr:str, string:str, wraptable:dict):
     else:
         return string
 
-def pageprocess(text:str, table:dict, wraptable:dict, target_tags:str, ignore_tags:str = None):
+def pageprocess(text:str, table:dict, wraptable:dict, ignore_tags:str = None):
     content = text
     if ignore_tags is not None:
         content = content.replace("&#x2060;", "")
@@ -139,9 +139,9 @@ def pageprocess(text:str, table:dict, wraptable:dict, target_tags:str, ignore_ta
             temp.append(match.group())
             return f"&#x2060;{len(temp)}&#x2060;"
         content = re.sub(rf"<({ignore_tags})(?: [^>\n/]*)?>[\s\S]*?</\1 *>", remove_ignore_tags, content, flags=re.IGNORECASE)
-    content = re.sub(rf"<({target_tags}) +([^>]+)>((?:(?!<\\1).)*?)</\\1 *>", \
-    lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>{wrap(match.group(2), match.group(3), wraptable)}</{match.group(1)}>", content, flags=re.IGNORECASE)
-    content = re.sub(rf"<({target_tags}) +([^>]+)>", lambda match : f"<{match.group(1)} {ClassToStyles(match.group(2).strip(), table)}>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<div +([^>]+)>((?:(?!<div).)*?)</div *>", \
+    lambda match : f"<div {ClassToStyles(match.group(1).strip(), table)}>{wrap(match.group(1), match.group(2), wraptable)}</div>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<div +([^>]+)>", lambda match : f"<div {ClassToStyles(match.group(1).strip(), table)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
             content = content.replace(f"&#x2060;{i + 1}&#x2060;", temp[i], 1)
@@ -156,7 +156,6 @@ def main():
             return
         table = config["table"]
         wraptable = config["wraptable"]
-        target_tags = "|".join(config["target tags"])
         ignore_tags = "|".join(config["ignore tags"])
         query = config["query"]
         namespaces = config["namespaces"]
@@ -166,7 +165,7 @@ def main():
         return
     t = 0
     for page in pagegenerators.SearchPageGenerator(query, site=site, namespaces=namespaces, content=True):
-        success = save(site, page, pageprocess, summary, table = table, wraptable=wraptable, target_tags = target_tags, ignore_tags = ignore_tags)
+        success = save(site, page, pageprocess, summary, table = table, wraptable=wraptable, ignore_tags = ignore_tags)
         if success:
             t += 1
             if t % 10 == 0:
@@ -177,7 +176,6 @@ def main():
                         return
                     table = config["table"]
                     wraptable = config["wraptable"]
-                    target_tags = "|".join(config["target tags"])
                     ignore_tags = "|".join(config["ignore tags"])
                     summary = config["summary"]
                 except:
