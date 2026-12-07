@@ -58,8 +58,8 @@ def ClassToStyles(element, table):
         stylestable = table[classname]
         if "class" in stylestable:
             addclasses = addclasses | set(stylestable["class"].split())
-        styles = ChangeStyles(addstyles = stylestable, styles = styles, replace = False, returnval = "table")
-    return ChangeClass(ChangeStyles(element, styles = styles, replace = False, returnval = "element"), addclasses = addclasses, removeclasses = targetclasses, classes = classes).lstrip()
+        styles = ChangeStyles(addstyles = stylestable, styles = styles, returnval = "table")
+    return ChangeClass(ChangeStyles(element, styles = styles, returnval = "element"), addclasses = addclasses, removeclasses = targetclasses, classes = classes).lstrip()
 
 def ChangeClass(element, addclasses:set = None, removeclasses:set = None, classes:set = None):
     if classes is None:
@@ -81,7 +81,7 @@ def ChangeClass(element, addclasses:set = None, removeclasses:set = None, classe
         element += newclasstext
     return element.rstrip()
 
-def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = None, styles:dict = None, replace:bool = True, returnval:str= "element"):
+def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = None, styles:dict = None, returnval:str= "element"):
     if styles is None:
         stylestext = STYLES_PATTERN.search(element)
         if stylestext is None:
@@ -96,11 +96,7 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
     if addstyles is not None:
         for key, value in addstyles.items():
             if key in styles and key not in ("class", "wrap"):
-                if not replace:
-                    continue
-                if value is not None:
-                    styles[key] = value
-                else:
+                if value is None:
                     del styles[key]
             elif value is not None:
                 newstyles[key] = value
