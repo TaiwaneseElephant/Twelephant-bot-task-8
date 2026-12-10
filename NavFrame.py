@@ -48,6 +48,7 @@ def ClassToStyles(element, table):
         styles = {}
     else:
         styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
+    extra_styles = "".join(["; " + style for style in stylestext.group(1).split(";") if ":" not in style])
     classes = set(classtext.group(1).split())
     targetclasses = set(table.keys())
     addclasses = set()
@@ -59,7 +60,7 @@ def ClassToStyles(element, table):
         if "class" in stylestable:
             addclasses = addclasses | set(stylestable["class"].split())
         styles = ChangeStyles(addstyles = stylestable, styles = styles, returnval = "table")
-    return ChangeClass(ChangeStyles(element, styles = styles, returnval = "element"), addclasses = addclasses, removeclasses = targetclasses, classes = classes).lstrip()
+    return ChangeClass(ChangeStyles(element, styles = styles, returnval = "element", extra_styles = extra_styles), addclasses = addclasses, removeclasses = targetclasses, classes = classes).lstrip()
 
 def ChangeClass(element, addclasses:set = None, removeclasses:set = None, classes:set = None):
     if classes is None:
@@ -81,7 +82,7 @@ def ChangeClass(element, addclasses:set = None, removeclasses:set = None, classe
         element += newclasstext
     return element.rstrip()
 
-def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = None, styles:dict = None, returnval:str= "element"):
+def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = None, styles:dict = None, returnval:str= "element", extra_styles:str = ""):
     if styles is None:
         stylestext = STYLES_PATTERN.search(element)
         if stylestext is None:
@@ -103,9 +104,9 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
     newstyles.update(styles)
     if returnval == "element":
         if len(newstyles) > 0:
-            newstylestext = f' style="{"; ".join([f"{key}:{value}" for key, value in newstyles.items()])}"'
+            newstylestext = f' style="{"; ".join([f"{key}:{value}" for key, value in newstyles.items()])}{extra_styles}"'
         else:
-            newstylestext = ""
+            newstylestext = extra_styles
         element, num = re.subn(r''' *style\s*=\s*["']?((?:[^"'=>](?!\=))+)["' ]''', newstylestext, element)
         if num == 0 and len(styles) > 0:
             element += newstylestext
