@@ -48,7 +48,7 @@ def ClassToStyles(element, table):
         styles = {}
     else:
         styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
-    extra_styles = "".join(["; " + style for style in stylestext.group(1).split(";") if ":" not in style])
+        extra_styles = "".join(["; " + style for style in stylestext.group(1).split(";") if ":" not in style])
     classes = set(classtext.group(1).split())
     targetclasses = set(table.keys())
     addclasses = set()
