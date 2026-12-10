@@ -97,10 +97,10 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
     newstyles = {}
     if addstyles is not None:
         for key, value in addstyles.items():
-            if key in styles and key != "class":
+            if key in styles:
                 if value is None:
                     del styles[key]
-            elif value is not None:
+            elif value is not None and key != "class":
                 newstyles[key] = value
     newstyles.update(styles)
     if returnval == "element":
