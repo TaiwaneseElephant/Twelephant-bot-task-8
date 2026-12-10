@@ -2,7 +2,7 @@ import re, json, pywikibot
 from pywikibot import textlib, pagegenerators
 
 CLASS_PATTERN = re.compile(r'''class\s*=\s*?["']?((?:[^"'=>](?!\=))+)["' ]''')
-STYLES_PATTERN = re.compile(r'''style\s*=\s*["']?((?:[^"'=>](?!\=))*)["' ]''')
+STYLES_PATTERN = re.compile(r'''style\s*=\s*["']?((?:[^"'=>](?!\=))+)["' ]''')
 
 def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 3, **kargs) -> bool:
     if page.exists() and page.botMayEdit():
@@ -78,7 +78,7 @@ def ChangeClass(element, addclasses:set = None, removeclasses:set = None, classe
         newclasstext = f' class="{" ".join(classes)}"'
     else:
         newclasstext = ""
-    element, num = re.subn(r''' *class\s*=\s*["']?((?:[\w\d\- ](?!\=))+)["' ]''', newclasstext, element)
+    element, num = re.subn(r''' *class\s*=\s*["']?((?:[^"'=>](?!\=))*)["' ]''', newclasstext, element)
     if num == 0 and len(classes) > 0:
         element += newclasstext
     return element.rstrip()
@@ -108,7 +108,7 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
             newstylestext = f' style="{"; ".join([f"{key}:{value}" for key, value in newstyles.items()])}{extra_styles}"'
         else:
             newstylestext = extra_styles
-        element, num = re.subn(r''' *style\s*=\s*["']?((?:[^"'=>](?!\=))+)["' ]''', newstylestext, element)
+        element, num = re.subn(r''' *style\s*=\s*["']?((?:[^"'=>](?!\=))*)["' ]''', newstylestext, element)
         if num == 0 and len(styles) > 0:
             element += newstylestext
         return element.rstrip()
