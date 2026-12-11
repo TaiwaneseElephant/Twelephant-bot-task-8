@@ -39,10 +39,7 @@ def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 
     print(f"The attempt to edit the page '{page.title()}' was stopped because of the error.", flush=True)
     return False
 
-def ClassToStyles(element, table):
-    classtext = CLASS_PATTERN.search(element)
-    if classtext is None:
-        return element
+def GetStyles(element):
     stylestext = STYLES_PATTERN.search(element)
     if stylestext is None:
         styles = {}
@@ -50,7 +47,14 @@ def ClassToStyles(element, table):
     else:
         styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
         extra_styles = "".join(["; " + style for style in stylestext.group(1).split(";") if ":" not in style])
+    return styles, extra_styles
+
+def ClassToStyles(element, table):
+    classtext = CLASS_PATTERN.search(element)
+    if classtext is None:
+        return element
     classes = classtext.group(1).split()
+    styles, extra_styles = GetStyles(element)
     targetclasses = table.keys()
     addclasses = []
     removeclasses = []
@@ -127,17 +131,19 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
     else:
         raise ValueError(f"Unexpected value for 'returnval': {returnval}")
 
-def wrap(attr:str, string:str, wraptable:dict):
+def wrap(attr:str, string:str, wraptable:dict, attr_front = None):
     classtext = CLASS_PATTERN.search(attr)
     if classtext is None:
         return string
     classes = classtext.group(1).split()
-    stylestext = STYLES_PATTERN.search(attr)
-    if stylestext is None:
-        styles = {}
+    if "NavHead" not in classes:
+        return string
+    styles, _ = GetStyles(attr)
+    if attr_front is not None:
+        styles_front, _ = GetStyles(attr_front)
     else:
-        styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
-    if "NavHead" in classes and styles.get("text-align") != "left":
+        styles_front = {}
+    if ("text-align" in styles and styles["text-align"] != "left") or ("text-align" not in styles and styles_front.get("text-align") != "left"):
         return wraptable["NavHead"] % string
     else:
         return string
@@ -152,8 +158,8 @@ def pageprocess(text:str, table:dict, wraptable:dict, ignore_tags:str = None):
         temp = []
         content = re.sub(rf"<({ignore_tags})(?: [^>\n/]*)?>[\s\S]*?</\1 *>", remove_ignore_tags, content, flags=re.IGNORECASE)
     content = re.sub(r"<!--[\s\S]*?-->", remove_ignore_tags, content)
-    content = re.sub(rf"<div +([^>]+)>((?:(?!<div)[\s\S])*?)</div *>", \
-    lambda match : f"<div {ClassToStyles(match.group(1).strip(), table)}>{wrap(match.group(1), match.group(2), wraptable)}</div>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"(?P<front><div +(?P<attr_front>[^>]+)>)?<div +(?P<attr>[^>]+)>(?P<content>(?:(?!<div)[\s\S])*?)</div *>", \
+    lambda match : f"{match.group("front") or ""}<div {ClassToStyles(match.group("attr").strip(), table)}>{wrap(match.group("attr"), match.group("content"), wraptable, match.group("attr_front"))}</div>", content, flags=re.IGNORECASE)
     content = re.sub(rf"<div +([^>]+)>", lambda match : f"<div {ClassToStyles(match.group(1).strip(), table)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
