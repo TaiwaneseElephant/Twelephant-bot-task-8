@@ -11,7 +11,7 @@ def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 
       return False
     for _ in range(max_retry_times):
         try:
-            page.text = func(original_text, **kargs)
+            page.text = func(site, original_text, **kargs)
             if page.text != original_text:
                 page.save(summary, minor = True, bot=True)
                 return True
@@ -142,7 +142,7 @@ def wrap(attr:str, string:str, wraptable:dict):
     else:
         return string
 
-def pageprocess(site, title:text, text:str, table:dict, wraptable:dict, ignore_tags:str = None):
+def pageprocess(site, title:str, text:str, table:dict, wraptable:dict, ignore_tags:str = None):
     def remove_ignore_tags(match):
         temp.append(match.group())
         return f"&#x2060;{len(temp)}&#x2060;"
