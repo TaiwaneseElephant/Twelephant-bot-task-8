@@ -11,7 +11,7 @@ def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 
       return False
     for _ in range(max_retry_times):
         try:
-            page.text = func(site, original_text, **kargs)
+            page.text = func(original_text, **kargs)
             if page.text != original_text:
                 page.save(summary, minor = True, bot=True)
                 return True
@@ -39,7 +39,7 @@ def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 
     print(f"The attempt to edit the page '{page.title()}' was stopped because of the error.", flush=True)
     return False
 
-def ClassToStyles(site, title, element, table):
+def ClassToStyles(element, table):
     classtext = CLASS_PATTERN.search(element)
     if classtext is None:
         return element
@@ -50,7 +50,7 @@ def ClassToStyles(site, title, element, table):
     else:
         styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
         extra_styles = "".join(["; " + style for style in stylestext.group(1).split(";") if ":" not in style])
-    classes = site.expand_text(classtext.group(1), title=title, includecomments=True).split()
+    classes = classtext.group(1).split()
     targetclasses = table.keys()
     addclasses = []
     removeclasses = []
@@ -142,7 +142,7 @@ def wrap(attr:str, string:str, wraptable:dict):
     else:
         return string
 
-def pageprocess(site, title:str, text:str, table:dict, wraptable:dict, ignore_tags:str = None):
+def pageprocess(text:str, table:dict, wraptable:dict, ignore_tags:str = None):
     def remove_ignore_tags(match):
         temp.append(match.group())
         return f"&#x2060;{len(temp)}&#x2060;"
@@ -153,8 +153,8 @@ def pageprocess(site, title:str, text:str, table:dict, wraptable:dict, ignore_ta
         content = re.sub(rf"<({ignore_tags})(?: [^>\n/]*)?>[\s\S]*?</\1 *>", remove_ignore_tags, content, flags=re.IGNORECASE)
     content = re.sub(r"<!--[\s\S]*?-->", remove_ignore_tags, content)
     content = re.sub(rf"<div +([^>]+)>((?:(?!<div)[\s\S])*?)</div *>", \
-    lambda match : f"<div {ClassToStyles(site, title, match.group(1).strip(), table)}>{wrap(match.group(1), match.group(2), wraptable)}</div>", content, flags=re.IGNORECASE)
-    content = re.sub(rf"<div +([^>]+)>", lambda match : f"<div {ClassToStyles(site, title, match.group(1).strip(), table)}>", content, flags=re.IGNORECASE)
+    lambda match : f"<div {ClassToStyles(match.group(1).strip(), table)}>{wrap(match.group(1), match.group(2), wraptable)}</div>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"<div +([^>]+)>", lambda match : f"<div {ClassToStyles(match.group(1).strip(), table)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
             content = content.replace(f"&#x2060;{i + 1}&#x2060;", temp[i], 1)
@@ -178,7 +178,7 @@ def main():
         return
     t = 0
     for page in pagegenerators.SearchPageGenerator(query, site=site, namespaces=namespaces, content=True):
-        success = save(site, page, pageprocess, summary, title = page.title(), table = table, wraptable=wraptable, ignore_tags = ignore_tags)
+        success = save(site, page, pageprocess, summary, table = table, wraptable=wraptable, ignore_tags = ignore_tags)
         if success:
             t += 1
             if t % 10 == 0:
