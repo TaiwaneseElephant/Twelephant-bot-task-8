@@ -50,30 +50,40 @@ def ClassToStyles(element, table):
     else:
         styles = {style[0].strip() : style[1].strip() for style in (style.split(":", 1) for style in stylestext.group(1).split(";") if ":" in style)}
         extra_styles = "".join(["; " + style for style in stylestext.group(1).split(";") if ":" not in style])
-    classes = set(classtext.group(1).split())
-    targetclasses = set(table.keys())
-    addclasses = set()
-    intersection = classes & targetclasses
-    if len(intersection) == 0:
+    classes = classtext.group(1).split()
+    targetclasses = table.keys()
+    addclasses = []
+    removeclasses = []
+    for classname in targetclasses:
+        if classname in classes:
+            removeclasses.append(classname)
+    if len(removeclasses) == 0:
         return element
-    for classname in (intersection):
+    for classname in removeclasses:
         stylestable = table[classname]
         if "class" in stylestable:
-            addclasses = addclasses | set(stylestable["class"].split())
+            for classname in stylestable["class"].split():
+                if classname not in addclasses
+                    addclasses.append(classname)
         styles = ChangeStyles(addstyles = stylestable, styles = styles, returnval = "table")
-    return ChangeClass(ChangeStyles(element, styles = styles, returnval = "element", extra_styles = extra_styles), addclasses = addclasses, removeclasses = targetclasses, classes = classes).lstrip()
+    return ChangeClass(ChangeStyles(element, styles = styles, returnval = "element", extra_styles = extra_styles), addclasses = addclasses, removeclasses = removeclasses, classes = classes).lstrip()
 
-def ChangeClass(element, addclasses:set = None, removeclasses:set = None, classes:set = None):
+def ChangeClass(element, addclasses:list = None, removeclasses:list = None, classes:list = None):
     if classes is None:
         classtext = CLASS_PATTERN.search(element)
         if classtext is None:
-            classes = set()
+            classes = []
         else:
-            classes = set(classtext.group(1).split())
+            classes = classtext.group(1).split()
     if removeclasses is not None:
+        for classname in removeclasses:
+            if classname in classes:
+                classes.remove(classname)
         classes = classes - removeclasses
     if addclasses is not None:
-        classes.update(addclasses)
+        for classname in addclasses:
+            if classname not in classes:
+                classes.append(classname)
     if len(classes) > 0:
         newclasstext = f' class="{" ".join(classes)}"'
     else:
@@ -121,7 +131,7 @@ def wrap(attr:str, string:str, wraptable:dict):
     classtext = CLASS_PATTERN.search(attr)
     if classtext is None:
         return string
-    classes = set(classtext.group(1).split())
+    classes = classtext.group(1).split()
     stylestext = STYLES_PATTERN.search(attr)
     if stylestext is None:
         styles = {}
