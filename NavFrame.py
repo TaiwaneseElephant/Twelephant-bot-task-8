@@ -67,7 +67,7 @@ def ClassToStyles(element, table):
         stylestable = table[classname]
         if "class" in stylestable:
             for classname in stylestable["class"].split():
-                if classname not in addclasses
+                if classname not in addclasses:
                     addclasses.append(classname)
         styles = ChangeStyles(addstyles = stylestable, styles = styles, returnval = "table")
     return ChangeClass(ChangeStyles(element, styles = styles, returnval = "element", extra_styles = extra_styles), addclasses = addclasses, removeclasses = removeclasses, classes = classes).lstrip()
