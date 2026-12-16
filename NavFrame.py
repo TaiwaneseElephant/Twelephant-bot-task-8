@@ -83,7 +83,6 @@ def ChangeClass(element, addclasses:list = None, removeclasses:list = None, clas
         for classname in removeclasses:
             if classname in classes:
                 classes.remove(classname)
-        classes = classes - removeclasses
     if addclasses is not None:
         for classname in addclasses:
             if classname not in classes:
