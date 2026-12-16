@@ -130,7 +130,7 @@ def ChangeStyles(element:str = "", addstyles:dict = None, removestyles:iter = No
     else:
         raise ValueError(f"Unexpected value for 'returnval': {returnval}")
 
-def wrap(attr:str, string:str, wraptable:dict, attr_front = None):
+def Wrap(attr:str, string:str, wraptable:dict, attr_front = None):
     classtext = CLASS_PATTERN.search(attr)
     if classtext is None:
         return string
@@ -157,8 +157,8 @@ def pageprocess(text:str, table:dict, wraptable:dict, ignore_tags:str = None):
         temp = []
         content = re.sub(rf"<({ignore_tags})(?: [^>\n/]*)?>[\s\S]*?</\1 *>", remove_ignore_tags, content, flags=re.IGNORECASE)
     content = re.sub(r"<!--[\s\S]*?-->", remove_ignore_tags, content)
-    content = re.sub(rf"(?P<front><div +(?P<attr_front>[^>]+)>)?<div +(?P<attr>[^>]+)>(?P<content>(?:(?!<div)[\s\S])*?)</div *>", \
-    lambda match : f"{match.group("front") or ""}<div {ClassToStyles(match.group("attr").strip(), table)}>{wrap(match.group("attr"), match.group("content"), wraptable, match.group("attr_front"))}</div>", content, flags=re.IGNORECASE)
+    content = re.sub(rf"(?P<front><div +(?P<attr_front>[^>]+)>(?:(?!<div)[\s\S])*?)?<div +(?P<attr>[^>]+)>(?P<content>(?:(?!<div)[\s\S])*?)</div *>", \
+    lambda match : f"{match.group("front") or ""}<div {ClassToStyles(match.group("attr").strip(), table)}>{Wrap(match.group("attr"), match.group("content"), wraptable, match.group("attr_front"))}</div>", content, flags=re.IGNORECASE)
     content = re.sub(rf"<div +([^>]+)>", lambda match : f"<div {ClassToStyles(match.group(1).strip(), table)}>", content, flags=re.IGNORECASE)
     if ignore_tags is not None:
         for i in range(len(temp)):
