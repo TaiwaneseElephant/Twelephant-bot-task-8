@@ -182,26 +182,22 @@ def main():
         print("Failed to load config.")
         return
     t = 0
-    for ns in namespaces:
-        if t == 100:
-            break
-        for page in pagegenerators.SearchPageGenerator(query, site=site, namespaces=ns, content=True):
-            success = save(site, page, pageprocess, summary, table = table, wraptable=wraptable, ignore_tags = ignore_tags)
-            if success:
-                t += 1
-                if t % 10 == 0:
-                    break
-                    try:
-                        config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/8/config.json").text)
-                        if not config["Enable"]:
-                            print("Stop.")
-                            return
-                        table = config["table"]
-                        wraptable = config["wraptable"]
-                        ignore_tags = "|".join(config["ignore tags"])
-                        summary = config["summary"]
-                    except:
-                        print("Failed to load config.")
+    for page in pagegenerators.SearchPageGenerator(query, site=site, namespaces=namespaces, content=True):
+        success = save(site, page, pageprocess, summary, table = table, wraptable=wraptable, ignore_tags = ignore_tags)
+        if success:
+            t += 1
+            if t % 10 == 0:
+                try:
+                    config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/8/config.json").text)
+                    if not config["Enable"]:
+                        print("Stop.")
                         return
+                    table = config["table"]
+                    wraptable = config["wraptable"]
+                    ignore_tags = "|".join(config["ignore tags"])
+                    summary = config["summary"]
+                except:
+                    print("Failed to load config.")
+                    return
 if __name__ == "__main__":
     main()
